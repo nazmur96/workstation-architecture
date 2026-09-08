@@ -1,0 +1,38 @@
+# NAT bridge for VMs. Deliberately NOT a bridge over eno1.
+#
+# Hetzner's switches drop frames from MAC addresses they have not
+# authorised, so the usual "put the physical NIC in vmbr0" setup fails
+# silently here -- the VM looks configured and its packets vanish. Extra
+# public IPs would also have to be bought, one per VM.
+#
+# Instead: a port-less bridge on a private subnet, with the host doing NAT.
+# One MAC on the switch (the host's), no extra IPs, and VMs still reach the
+# internet to pull images.
+#
+# Reaching the VMs from outside is Tailscale's job, not this file's:
+#   tailscale up --advertise-routes=10.0.10.0/24
+# turns this host into a subnet router, so the laptop can talk to
+# 10.0.10.x directly over the tailnet.
+#
+# Address plan:
+#   10.0.10.1     this host (gateway for the VMs)
+#   10.0.10.11-19 talos nodes
+#   10.0.10.20-29 devhost and other utility VMs
+#   10.0.10.100+  DHCP-ish scratch, if ever needed
+
+auto vmbr0
+iface vmbr0 inet static
+    address 10.0.10.1/24
+    bridge-ports none
+    bridge-stp off
+    bridge-fd 0
+    post-up   iptables -t nat -A POSTROUTING -s 10.0.10.0/24 -o eno1 -j MASQUERADE
+    post-down iptables -t nat -D POSTROUTING -s 10.0.10.0/24 -o eno1 -j MASQUERADE
+    # UDP GRO forwarding on the UPLINK, not on this bridge. Tailscale warns
+    # about it because a subnet router forwards UDP-encapsulated traffic, and
+    # without batching the NIC hands packets up one at a time -- a large
+    # throughput loss. It lives in this stanza rather than eno1's because
+    # eno1 is configured in /etc/network/interfaces, which is the file that
+    # keeps this machine reachable and is therefore left untouched.
+    # vmbr0 comes up after eno1, so eno1 exists by the time this runs.
+    post-up ethtool -K eno1 rx-udp-gro-forwarding on rx-gro-list off || true
