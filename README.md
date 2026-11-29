@@ -26,6 +26,6 @@ This repository contains **design documents and dated implementation checkpoints
 
 - [NixOS](https://github.com/nazmur96/NixOS) — the workstation flake, host modules and Home Manager configuration, based on Sly-Harvey's project.
 - [Homelab](https://github.com/nazmur96/homelab) — management services, Compose stacks, identity blueprints and operating instructions.
-- [DevOps / SRE projects](https://github.com/nazmur96/codex-k8s-projects) — the hands-on learning catalog and existing lab write-ups.
+- [DevOps / SRE projects](https://github.com/nazmur96/devops-sre-projects) — the hands-on learning catalog and existing lab write-ups.
 
 This is documentation of my own environment, not a drop-in configuration for another machine. Read the design and adapt host-specific values before using examples. Workstation activation stays manual; publishing this guide does not apply any configuration.
