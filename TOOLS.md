@@ -50,7 +50,7 @@ Three repositories, with different visibility and different rules:
 | Repo | Visibility | Holds | Rule |
 |---|---|---|---|
 | `nazmur96/NixOS` | **PUBLIC** | the workstation flake | **never a secret** — public, *and* `nixos-rebuild --flake` copies every tracked file into the world-readable `/nix/store` |
-| `nazmur96/homelab` | private | management-1's compose stacks, Authentik blueprints, `serve.sh` | references secrets by name; values live in `/etc/<stack>/secrets.env` on the server |
+| `nazmur96/homelab` | public | management-1's compose stacks, Authentik blueprints, `serve.sh` | references secrets by name; values live outside Git in `/etc/<stack>/secrets.env` on the server |
 | `nazmur96/vault` | private | `Passwords.kdbx` | the break-glass vault; laptop-only, never cloned to a server |
 
 ---
